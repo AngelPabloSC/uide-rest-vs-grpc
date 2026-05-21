@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info:
+  title: Payment Gateway API
+  version: 1.0.0
+  description: Contrato REST para autorizar y consultar pagos.
+servers:
+  - url: https://api.pasarela.example.com/v1
+paths:
+  /payments:
+    post:
+      summary: Autoriza un nuevo pago
+      operationId: createPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '201':
+          description: Pago autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '402':
+          description: Pago rechazado
+        '400':
+          description: Peticion invalida
+  /payments/{paymentId}:
+    get:
+      summary: Consulta el estado de un pago
+      operationId: getPayment
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Estado del pago
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+components:
+  schemas:
+    PaymentRequest:
+      type: object
+      required: [orderId, amount, currency, card]
+      properties:
+        orderId:  { type: string, example: ORD-10293 }
+        amount:   { type: number, format: double, example: 149.90 }
+        currency: { type: string, example: USD }
+        card:
+          type: object
+          properties:
+            number: { type: string, example: '4111111111111111' }
+            expiry: { type: string, example: '12/28' }
+            cvv:    { type: string, example: '123' }
+    PaymentResponse:
+      type: object
+      properties:
+        paymentId: { type: string, example: PAY-7788 }
+        status:    { type: string, enum: [APPROVED, DECLINED, PENDING] }
+        authCode:  { type: string, example: A1B2C3 }
+        timestamp: { type: string, format: date-time }

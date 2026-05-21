@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package payment.v1;
+
+service PaymentService {
+  rpc CreatePayment (PaymentRequest)    returns (PaymentResponse);
+  rpc GetPayment    (GetPaymentRequest) returns (PaymentResponse);
+}
+
+message PaymentRequest {
+  string order_id = 1;
+  double amount   = 2;
+  string currency = 3;
+  Card   card     = 4;
+}
+
+message Card {
+  string number = 1;
+  string expiry = 2;
+  string cvv    = 3;
+}
+
+message GetPaymentRequest {
+  string payment_id = 1;
+}
+
+message PaymentResponse {
+  string payment_id = 1;
+  Status status     = 2;
+  string auth_code  = 3;
+  string timestamp  = 4;
+
+  enum Status {
+    UNKNOWN  = 0;
+    APPROVED = 1;
+    DECLINED = 2;
+    PENDING  = 3;
+  }
+}
